@@ -52,5 +52,6 @@ module.exports = async (req, res) => {
       errors.push(model + ': ' + (e.name === 'AbortError' ? 'too slow' : 'network error'));
     }
   }
-  return res.status(502).json({ error: 'All AI models are busy right now. Wait a minute and try again. (' + errors.join(' | ').slice(0, 300) + ')' });
+  console.error('scan failed: ' + errors.join(' | '));
+  return res.status(502).json({ error: 'busy' });
 };

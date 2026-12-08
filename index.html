@@ -88,14 +88,19 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 <input id="em2" type="email" placeholder="Email" autocomplete="email" class="goal" style="width:100%;margin-bottom:8px">
 <input id="pw2" type="password" placeholder="Create password (min 6 characters)" autocomplete="new-password" class="goal" style="width:100%;margin-bottom:8px">
 <input id="pw3" type="password" placeholder="Confirm password" autocomplete="new-password" class="goal" style="width:100%">
-<button class="btn" id="bSign" style="width:100%;margin-top:10px">Create account</button>
+<button class="btn" id="bSign" style="width:100%;margin-top:10px">Send me a code</button>
 <button class="btn g" id="bBack" style="width:100%;margin-top:8px">← Back to log in</button>
+</div>
+<div id="vCode" hidden>
+<input id="cd" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" class="goal" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center">
+<button class="btn" id="bVerify" style="width:100%;margin-top:10px">Verify &amp; create account</button>
+<div class="mt" style="margin-top:8px;text-align:center"><a href="#" id="bResend" style="color:var(--ac)">Send a new code</a></div>
 </div>
 <div class="err" id="lerr"></div>
 <button class="btn g" style="width:100%;margin-top:10px" data-x>← Back to app</button>
 </div></div>
 <div class="ov" id="ovI" hidden><div class="md"><h3 style="margin-top:0">About FitScan</h3><p class="mt">Take a photo of your food. AI finds each item on the plate and estimates weight, calories, protein, carbs, fat, fiber and sugar, plus a health level with benefits and risks.</p><p class="mt">Numbers are estimates, not medical advice. Log in to keep your daily log, goal and weekly chart safe on every device.</p><button class="btn" style="width:100%" data-x>Got it</button></div></div>
-<p class="sm">Estimates only. Real calories and weight can be a little higher or lower. · v6</p>
+<p class="sm">Estimates only. Real calories and weight can be a little higher or lower. · v7</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -147,9 +152,12 @@ async function go(file){
   try{
     const p=await shrink(file);url=p.url;items=[];sel=0;stage(true);
     $('res').innerHTML='<div class="empty"><big>🔍</big>Analyzing your food…</div>';
-    const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:p.url.split(',')[1],prompt:PROMPT})});
-    if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error('Scan failed ('+r.status+')'+(m?': '+m:'. Please try again.'))}
-    const j=await r.json();
+    const body=JSON.stringify({image:p.url.split(',')[1],prompt:PROMPT});let j=null,last=0;
+    for(let a=1;a<=3&&!j;a++){
+      if(a>1){$('res').innerHTML='<div class="empty"><big>🔍</big>Still analyzing… (try '+a+' of 3)</div>';await new Promise(z=>setTimeout(z,1500*(a-1)))}
+      try{const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body});last=r.status;if(r.ok){j=await r.json();break}if(r.status===400||r.status===500)break}catch(e){last=0}
+    }
+    if(!j)throw new Error(last===400?'We could not read that photo. Please try a different one.':last===500?'The scan service is not set up yet.':last===0?'No internet connection. Check it and try again.':'Our AI is a bit busy right now. Please try again in a moment.');
     items=((j&&j.items)||[]).filter(x=>x&&x.name).map(x=>({...x,bbox:Array.isArray(x.bbox)&&x.bbox.length===4?x.bbox.map(Number):[0,0,1,1]}));
     stage(false);render()
   }catch(e){
@@ -202,7 +210,7 @@ $('mInfo').onclick=()=>ov('ovI',1);
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{closeAuth();ov('ovI',0)});
 function menu(){$('mLogin').textContent=USER?'🚪 Sign out ('+USER+')':'👤 Login / Sign up'}
 function closeAuth(){ov('ovL',0);if(location.hash==='#login'||location.hash==='#signup')history.replaceState(null,'',location.pathname+location.search)}
-function view(v){$('vLogin').hidden=v!=='login';$('vSign').hidden=v!=='sign';$('lt').textContent=v==='sign'?'Create your account':'Log in';$('lerr').textContent='';$('lnote').textContent=v==='sign'?'Enter your email and a password. We will send a link to verify your email.':(window.cloud&&cloud.ready?'Log in to keep your log and chart on every device.':'Login is not set up yet.');const h=v==='sign'?'#signup':'#login';if(location.hash!==h)location.hash=h}
+function view(v){$('vLogin').hidden=v!=='login';$('vSign').hidden=v!=='sign';$('vCode').hidden=v!=='code';$('lt').textContent=v==='login'?'Log in':v==='code'?'Verify your email':'Create your account';$('lerr').textContent='';$('lnote').textContent=v==='sign'?'Enter your email and a password. We will email you a 6-digit code.':v==='code'?'':(window.cloud&&cloud.ready?'Log in to keep your log and chart on every device.':'Login is not set up yet.');const h=v==='login'?'#login':'#signup';if(location.hash!==h)location.hash=h}
 window.onhashchange=()=>{if(location.hash==='#signup'){view('sign');ov('ovL',1)}else if(location.hash==='#login'){view('login');ov('ovL',1)}else ov('ovL',0)};
 if(location.hash==='#signup'||location.hash==='#login'){setTimeout(()=>{view(location.hash==='#signup'?'sign':'login');ov('ovL',1)},0)}
 $('mLogin').onclick=async()=>{if(USER){await cloud.out()}else{view('login');ov('ovL',1)}};
@@ -213,7 +221,20 @@ $('bToSign').onclick=()=>view('sign');$('bBack').onclick=()=>view('login');
 $('bGoogle').onclick=()=>run(async()=>{need();await cloud.google();closeAuth()});
 $('bLogin').onclick=()=>run(async()=>{need();const e=$('em').value.trim(),p=$('pw').value;if(!e||!p)throw{code:'Enter your email and password.'};await cloud.login(e,p);closeAuth()});
 $('bForgot').onclick=ev=>{ev.preventDefault();run(async()=>{need();const e=$('em').value.trim();if(!e)throw{code:'Type your email above first.'};await cloud.reset(e);$('lnote').textContent='Password reset link sent. Check your inbox and spam folder.'})};
-$('bSign').onclick=()=>run(async()=>{need();const e=$('em2').value.trim(),p=$('pw2').value;if(!e||!p)throw{code:'Enter your email and password.'};if(p!==$('pw3').value)throw{code:'Passwords do not match.'};await cloud.signup(e,p);$('em').value=e;$('pw').value='';view('login');$('lnote').textContent='Verification link sent to '+e+'. Click it, then log in here.'});
+let OTP=null;
+async function api(body){const r=await fetch('/api/otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{s:r.status,d}}
+$('bSign').onclick=()=>run(async()=>{need();const e=$('em2').value.trim().toLowerCase(),p=$('pw2').value;if(!e||!p)throw{code:'Enter your email and password.'};if(p.length<6)throw{code:'weak-password'};if(p!==$('pw3').value)throw{code:'Passwords do not match.'};
+$('bSign').disabled=true;try{const{s,d}=await api({action:'send',email:e});
+if(s===501){await cloud.signup(e,p);$('em').value=e;$('pw').value='';view('login');$('lnote').textContent='Verification link sent to '+e+'. Click it, then log in here.';return}
+if(s===409)throw{code:'email-already-in-use'};if(s===400&&d.error==='invalid-email')throw{code:'invalid-email'};
+if(s!==200)throw{code:'We could not send the code. Please try again in a moment.'};
+OTP={email:e,password:p,token:d.token};$('cd').value='';view('code');$('lnote').textContent='We sent a 6-digit code to '+e+'. It works for 10 minutes. Check your spam folder too.'}finally{$('bSign').disabled=false}});
+$('bVerify').onclick=()=>run(async()=>{need();if(!OTP)throw{code:'Please start sign up again.'};const c=$('cd').value.trim();if(!/^\d{6}$/.test(c))throw{code:'Enter the 6-digit code.'};
+$('bVerify').disabled=true;try{const{s,d}=await api({action:'verify',email:OTP.email,password:OTP.password,code:c,token:OTP.token});
+if(s===409)throw{code:'email-already-in-use'};
+if(s!==200)throw{code:d.error==='wrong-code'?'That code is not correct.':d.error==='code-expired'?'That code expired. Tap "Send a new code".':'Could not verify. Please try again.'};
+await cloud.login(OTP.email,OTP.password);OTP=null;closeAuth()}finally{$('bVerify').disabled=false}});
+$('bResend').onclick=ev=>{ev.preventDefault();view('sign')};
 window.onUser=(email,data)=>{USER=email;menu();if(email&&data){Object.assign(LOG,data);const t=new Date().toDateString();if(LOG.d!==t){LOG.d=t;LOG.items=[]}LOG.items=LOG.items||[];LOG.hist=LOG.hist||{};LOG.days=LOG.days||{};drawLog()}};
 menu();
 </script>

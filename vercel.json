@@ -1,5 +1,6 @@
 {
   "functions": {
-    "api/scan.js": { "maxDuration": 60 }
+    "api/scan.js": { "maxDuration": 60 },
+    "api/otp.js": { "maxDuration": 30 }
   }
 }
