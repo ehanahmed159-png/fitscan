@@ -126,7 +126,7 @@ async function go(file){
     const p=await shrink(file);url=p.url;items=[];sel=0;stage(true);
     $('res').innerHTML='<div class="empty"><big>🔍</big>Analyzing your food…</div>';
     const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:p.url.split(',')[1],prompt:PROMPT})});
-    if(!r.ok)throw new Error('Scan failed ('+r.status+'). Please try again.');
+    if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error('Scan failed ('+r.status+')'+(m?': '+m:'. Please try again.'))}
     const j=await r.json();
     items=((j&&j.items)||[]).filter(x=>x&&x.name).map(x=>({...x,bbox:Array.isArray(x.bbox)&&x.bbox.length===4?x.bbox.map(Number):[0,0,1,1]}));
     stage(false);render()
