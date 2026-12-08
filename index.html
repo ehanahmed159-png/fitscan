@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FitScan – Food Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--tx:#14180f;--mu:#667060;--ac:#4d9a00;--acx:#fff;--bd:#dfe5d8;--p:#e0457b;--c:#e8a100;--f:#3b82f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e09;--card:#161b12;--tx:#eef3e6;--mu:#8d9a82;--ac:#b6ff3c;--acx:#0b0e09;--bd:#263020}}
+:root[data-theme="dark"]{--bg:#0b0e09;--card:#161b12;--tx:#eef3e6;--mu:#8d9a82;--ac:#b6ff3c;--acx:#0b0e09;--bd:#263020}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
+.sub{color:var(--mu);margin:0 0 16px;font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:1.1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;min-height:220px;display:flex;align-items:center;justify-content:center}
+.stage img{display:block;width:100%;height:auto}
+.empty{color:var(--mu);text-align:center;padding:40px 16px}
+.empty big{font-size:48px;display:block}
+.box{position:absolute;border:2px solid var(--ac);border-radius:10px;box-shadow:0 0 0 1px #0006,0 0 14px #b6ff3c66;cursor:pointer;transition:.15s}
+.box.on{border-width:3px;background:#b6ff3c22}
+.tag{position:absolute;left:-2px;top:-26px;background:var(--ac);color:var(--acx);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.box.low .tag{top:auto;bottom:-26px}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--ac);box-shadow:0 0 18px 4px var(--ac);animation:s 1.4s ease-in-out infinite alternate}
+@keyframes s{from{top:0}to{top:calc(100% - 3px)}}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;padding:13px 16px;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;background:var(--ac);color:var(--acx)}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn:disabled{opacity:.5}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.tot div{background:var(--bg);border-radius:12px;padding:10px 4px}
+.tot b{display:block;font-size:20px}.tot span{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.item{margin-top:12px;border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}
+.item.on{border-color:var(--ac)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hd h3{margin:0;font-size:17px}.kc{font-weight:800;color:var(--ac);white-space:nowrap}
+.mt{color:var(--mu);font-size:13px;margin:2px 0 8px}
+.bar{display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.bar i{display:block;height:8px;border-radius:6px;background:var(--bd);overflow:hidden}
+.bar i u{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+.note{font-size:13px;color:var(--mu);margin-top:6px}
+.err{color:#e5484d;font-size:14px;margin-top:10px}
+.sm{font-size:12px;color:var(--mu);margin-top:14px;text-align:center}
+.lg{margin-top:16px}.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}.li button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px}.goal{width:90px;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.ov[hidden]{display:none}.md{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;max-width:520px;width:100%}
+.dd[hidden]{display:none}.dd{position:absolute;right:0;top:50px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px;z-index:40;min-width:200px;display:flex;flex-direction:column}.dd button{background:none;border:0;color:var(--tx);font:inherit;text-align:left;padding:10px 12px;cursor:pointer;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="w">
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Fit<b>Scan</b> 🥗</h1><div style="position:relative"><button class="btn g" id="mnu" style="min-width:0;flex:none;padding:4px 14px;font-size:24px" aria-label="Menu">⋮</button><div id="dd" class="dd" hidden><button id="mLogin"></button><button id="mInfo">ℹ️ Info</button></div></div></div>
+<p class="sub">Snap any fruit or meal. Get calories, weight and macros instantly.</p>
+<div class="grid">
+<div class="card">
+<div class="stage" id="stage"><div class="empty"><big>📸</big>Take a photo or upload one of your food</div></div>
+<div class="btns">
+<button class="btn" id="cam">📷 Scan food</button>
+<button class="btn g" id="up">🖼 Upload</button>
+</div>
+<input type="file" id="f1" accept="image/*" capture="environment" hidden>
+<input type="file" id="f2" accept="image/*" hidden>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:11px;font-weight:700"><span style="background:#16a34a;color:#fff;padding:3px 8px;border-radius:12px">Very healthy</span><span style="background:#84cc16;color:#0b0e09;padding:3px 8px;border-radius:12px">Healthy</span><span style="background:#eab308;color:#0b0e09;padding:3px 8px;border-radius:12px">Medium</span><span style="background:#f87171;color:#0b0e09;padding:3px 8px;border-radius:12px">Unhealthy</span><span style="background:#dc2626;color:#fff;padding:3px 8px;border-radius:12px">Very unhealthy</span></div>
+<div class="err" id="err"></div>
+</div>
+<div class="card" id="res"><div class="empty"><big>📊</big>Your nutrition info will show here</div></div>
+</div>
+<div class="card lg"><div class="row"><div id="ring"></div><div style="flex:1;min-width:200px"><h3 style="margin:0 0 4px">Today's log</h3><div id="lstat" class="mt"></div><label class="mt">Daily goal <input class="goal" id="goal" type="number" min="800" max="6000" step="50"> kcal</label><div class="btns" id="modes"></div></div></div><div id="week" style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:14px"></div><div id="wday" class="mt" style="margin-top:12px"></div><div id="llist"></div></div>
+<div class="ov" id="ovC" hidden><div class="md"><video id="vid" autoplay playsinline muted style="width:100%;border-radius:12px;background:#000"></video><div class="btns"><button class="btn" id="snap">📸 Capture</button><button class="btn g" id="cclose">Cancel</button></div></div></div>
+<div class="ov" id="ovL" hidden><div class="md"><h3 style="margin-top:0">Login / Sign up</h3><div id="lnote" class="mt"></div><input id="em" type="email" placeholder="Email" class="goal" style="width:100%;margin-bottom:8px"><input id="pw" type="password" placeholder="Password (min 6 characters)" class="goal" style="width:100%"><div class="btns"><button class="btn" id="bLogin">Login</button><button class="btn g" id="bSign">Sign up</button></div><div class="err" id="lerr"></div><button class="btn g" style="width:100%;margin-top:10px" data-x>Close</button></div></div>
+<div class="ov" id="ovI" hidden><div class="md"><h3 style="margin-top:0">About FitScan</h3><p class="mt">Take a photo of your food. AI finds each item on the plate and estimates weight, calories, protein, carbs, fat, fiber and sugar, plus a health level with benefits and risks.</p><p class="mt">Numbers are estimates, not medical advice. Log in to keep your daily log, goal and weekly chart safe on every device.</p><button class="btn" style="width:100%" data-x>Got it</button></div></div>
+<p class="sm">Estimates only. Real calories and weight can be a little higher or lower.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],sel=0,url='';
+const COL=['#b6ff3c','#ff5c8a','#ffb020','#38bdf8','#a78bfa','#2dd4bf','#fb7185','#f97316'];const col=i=>COL[i%COL.length];
+const LV={very_healthy:{t:'Very healthy',c:'#16a34a',bg:'#16a34a26'},healthy:{t:'Healthy',c:'#84cc16',bg:'#84cc1626'},medium:{t:'Medium',c:'#eab308',bg:'#eab30826'},unhealthy:{t:'Unhealthy',c:'#f87171',bg:'#f8717126'},very_unhealthy:{t:'Very unhealthy',c:'#dc2626',bg:'#dc2626'}};
+const lv=x=>LV[x.level]||LV[+x.score>=9?'very_healthy':+x.score>=7?'healthy':+x.score>=5?'medium':+x.score>=3?'unhealthy':'very_unhealthy'];
+const dark=x=>x.level==='very_unhealthy';
+const ist=(x,on)=>{const l=lv(x),o=on?'outline:2px solid var(--tx);outline-offset:2px;':'';if(dark(x))return o+'background:#dc2626;--tx:#fff;--mu:#ffe4e4;--bd:#ffffff55;color:#fff;border:1px solid #991b1b';const g=(x.level==='very_healthy'||x.level==='healthy')?'0 0 22px '+l.c+'77':'none';return o+'background:'+l.bg+';border:1px solid '+l.c+';border-left:6px solid '+l.c+';box-shadow:'+g};
+const bdg=x=>{const l=lv(x);return '<span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:800;background:'+(dark(x)?'#fff':l.c)+';color:'+(dark(x)?'#b91c1c':'#0b0e09')+'">'+l.t+'</span>'};
+const lst=(h,ar)=>ar&&ar.filter(Boolean).length?'<div style="margin-top:10px"><div style="font-weight:700;font-size:13px;margin-bottom:4px">'+h+'</div>'+ar.filter(Boolean).map(a=>'<div style="font-size:13px;display:flex;gap:6px;margin:2px 0"><span>•</span><span>'+esc(a)+'</span></div>').join('')+'</div>':'';
+const PROMPT=`You are a nutrition analyst for a gym app. Look at the photo and identify every distinct food, fruit or drink. If it is a plate or thali, list EACH component as its own separate item (for example rice, dal, leafy greens or shak, fish curry, chicken, egg, salad, each vegetable dish) and never merge them into one item. Include common Bangladeshi and South Asian dishes. For each give a tight bounding box as fractions of image width/height. Estimate portion weight in grams and nutrition for that portion. Reply ONLY with JSON: {"items":[{"name":"","bbox":[x,y,w,h],"grams":0,"calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"score":0,"level":"healthy","benefits":[""],"risks":[""],"note":"one short gym-friendly tip"}]}. score is 1 to 10 for how healthy the item is for a fitness goal. level must be exactly one of very_healthy, healthy, medium, unhealthy, very_unhealthy. benefits and risks are 2 to 3 short reasons each: for very_healthy and healthy give benefits and an empty risks list; for unhealthy and very_unhealthy give risks and an empty benefits list; for medium give both. If there is no food return {"items":[]}.`;
+function shrink(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const m=900,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?ok({blob:b,url:c.toDataURL('image/jpeg',.85)}):no()},'image/jpeg',.85)};im.onerror=no;im.src=u})}
+function stage(scanning){
+  const s=$('stage');s.innerHTML='';
+  const img=new Image();img.src=url;s.appendChild(img);
+  if(scanning){const l=document.createElement('div');l.className='scan';s.appendChild(l)}
+  items.forEach((it,i)=>{
+    const b=it.bbox||[0,0,1,1],d=document.createElement('div');
+    d.className='box'+(i===sel?' on':'')+(b[1]<.08?' low':'');
+    d.style.cssText=`left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%;border-color:${lv(it).c};box-shadow:0 0 14px ${lv(it).c}99`;
+    const t=document.createElement('div');t.className='tag';t.textContent=(i+1)+'. '+it.name+' · '+Math.round(it.calories)+' kcal';t.style.background=lv(it).c;t.style.color=dark(it)?'#fff':'#0b0e09';
+    d.appendChild(t);d.onclick=()=>{sel=i;stage(false);render()};s.appendChild(d)
+  })
+}
+function bar(l,v,max,col,u){return `<div class="bar"><span>${l}</span><i><u style="width:${Math.min(100,v/max*100)}%;background:${col}"></u></i><em>${Math.round(v)}${u}</em></div>`}
+function render(){
+  const r=$('res');
+  if(!items.length){r.innerHTML='<div class="empty"><big>🤷</big>No food found. Try a closer, brighter photo.</div>';return}
+  const T=k=>items.reduce((a,x)=>a+(+x[k]||0),0);
+  let h=`<div class="mt" style="margin-bottom:8px">Whole plate · ${items.length} item${items.length>1?'s':''} found</div><div class="tot"><div><b>${Math.round(T('calories'))}</b><span>kcal</span></div><div><b>${Math.round(T('protein'))}g</b><span>protein</span></div><div><b>${Math.round(T('carbs'))}g</b><span>carbs</span></div><div><b>${Math.round(T('fat'))}g</b><span>fat</span></div></div>`;
+  items.forEach((x,i)=>{
+    h+=`<div class="item${i===sel?' on':''}" data-i="${i}" style="${ist(x,i===sel)}"><div class="hd"><h3><span style="background:${dark(x)?'#fff':lv(x).c};color:${dark(x)?'#b91c1c':'#0b0e09'};border-radius:50%;display:inline-block;width:22px;height:22px;text-align:center;font-size:13px;line-height:22px;margin-right:6px">${i+1}</span>${esc(x.name)}</h3><span class="kc">${Math.round(x.calories)} kcal</span></div><div class="mt">≈ ${Math.round(x.grams)} g portion${x.score?' · Health score '+Math.round(x.score)+'/10':''}</div><div style="margin:0 0 8px">${bdg(x)}</div>`+
+    bar('Protein',+x.protein||0,50,'var(--p)','g')+bar('Carbs',+x.carbs||0,100,'var(--c)','g')+bar('Fat',+x.fat||0,40,'var(--f)','g')+bar('Fiber',+x.fiber||0,15,'var(--ac)','g')+bar('Sugar',+x.sugar||0,50,'#a855f7','g')+
+    lst('✅ Benefits for your health',x.benefits)+lst('⚠️ Risks for your health',x.risks)+(x.note?`<div class="note">💡 ${esc(x.note)}</div>`:'')+'<button class="btn" data-a="'+i+'" style="width:100%;margin-top:10px;padding:9px"'+(x._n>=5?' disabled':'')+'>'+(x._n>=5?'✓ Max 5 added':x._n?'＋ Add another ('+x._n+'/5 added)':'＋ Add to log')+'</button></div>'
+  });
+  r.innerHTML=h;
+  const ab=document.createElement('button');ab.className='btn';ab.style.cssText='width:100%;margin-top:14px';ab.textContent="＋ Add plate to today's log";
+  const addIt=x=>{x._n=(x._n||0)+1;LOG.items.push({name:x.name,calories:+x.calories||0,protein:+x.protein||0,carbs:+x.carbs||0,fat:+x.fat||0})};
+  r.querySelectorAll('[data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.a];if(x&&(x._n||0)<5){addIt(x);save();drawLog();render()}});
+  const left=items.filter(x=>!x._n).length;
+  if(!left){ab.textContent='✓ All added to log';ab.disabled=true}else{ab.textContent=left===items.length?'＋ Add all '+left+' items to log':'＋ Add remaining '+left+' to log'}
+  ab.onclick=()=>{items.forEach(x=>{if(!x._n)addIt(x)});save();drawLog();render()};r.appendChild(ab);const nt=document.createElement('div');nt.className='sm';nt.textContent='Estimates only. Actual values can be a little higher or lower.';r.appendChild(nt);
+  r.querySelectorAll('.item').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;stage(false);render()})
+}
+async function go(file){
+  $('err').textContent='';
+  try{
+    const p=await shrink(file);url=p.url;items=[];sel=0;stage(true);
+    $('res').innerHTML='<div class="empty"><big>🔍</big>Analyzing your food…</div>';
+    const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:p.url.split(',')[1],prompt:PROMPT})});
+    if(!r.ok)throw new Error('Scan failed ('+r.status+'). Please try again.');
+    const j=await r.json();
+    items=((j&&j.items)||[]).filter(x=>x&&x.name).map(x=>({...x,bbox:Array.isArray(x.bbox)&&x.bbox.length===4?x.bbox.map(Number):[0,0,1,1]}));
+    stage(false);render()
+  }catch(e){
+    stage(false);$('res').innerHTML='<div class="empty"><big>⚠️</big>Scan failed</div>';
+    $('err').textContent=e.code==='not_granted'?'Permission was declined. Allow it to scan food.':(e.message||'Something went wrong. Try again.')
+  }
+}
+let LOG={d:new Date().toDateString(),items:[],goal:2000,mode:'maintain',hist:{},days:{}};let selDay=null;
+try{const s=JSON.parse(localStorage.getItem('fs_log')||'null');if(s){LOG.goal=+s.goal||2000;LOG.mode=s.mode||'maintain';LOG.hist=s.hist||{};LOG.days=s.days||{};if(s.d===LOG.d)LOG.items=s.items||[]}}catch(e){}
+function save(){LOG.hist[LOG.d]=LOG.items.reduce((a,x)=>a+x.calories,0);LOG.days=LOG.days||{};LOG.days[LOG.d]=LOG.items.slice();window.cloud&&cloud.save&&cloud.save(LOG);try{localStorage.setItem('fs_log',JSON.stringify(LOG))}catch(e){}}
+function drawLog(){const S=k=>LOG.items.reduce((a,x)=>a+x[k],0),k=S('calories'),C=2*Math.PI*52,pc=Math.min(1,k/LOG.goal);
+$('ring').innerHTML='<svg viewBox="0 0 130 130" width="130" height="130"><circle cx="65" cy="65" r="52" fill="none" stroke="var(--bd)" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="'+(k>LOG.goal?'#e5484d':'var(--ac)')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+C*pc+' '+C+'" transform="rotate(-90 65 65)"/><text x="65" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="var(--tx)">'+Math.round(k)+'</text><text x="65" y="82" text-anchor="middle" font-size="11" fill="var(--mu)">of '+LOG.goal+' kcal</text></svg>';
+const left=LOG.goal-k;
+$('lstat').textContent=(left>=0?Math.round(left)+' kcal left':Math.round(-left)+' kcal over')+' · P '+Math.round(S('protein'))+'g · C '+Math.round(S('carbs'))+'g · F '+Math.round(S('fat'))+'g';
+$('goal').value=LOG.goal;
+const MD={cut:['Cut',-400,'Keep portions lean, protein high.'],maintain:['Maintain',0,'Keep your plate balanced.'],bulk:['Bulk',400,'Add protein and complex carbs.']};
+const mo=$('modes');mo.innerHTML='';
+Object.keys(MD).forEach(m=>{const b=document.createElement('button');b.className='btn'+(LOG.mode===m?'':' g');b.style.minWidth='80px';b.textContent=MD[m][0];b.onclick=()=>{LOG.mode=m;LOG.goal=2000+MD[m][1];save();drawLog()};mo.appendChild(b)});
+$('lstat').textContent+=' · '+MD[LOG.mode][2];
+const W=$('week');W.innerHTML='';const ds=[];for(let i=6;i>=0;i--){const t=new Date(Date.now()-i*864e5);ds.push([t.toDateString(),t.toLocaleDateString('en',{weekday:'short'}),t.toLocaleDateString('en',{weekday:'long',day:'numeric',month:'short'})])}
+const mx=Math.max(LOG.goal,...ds.map(d=>LOG.hist[d[0]]||0),1);
+const sdd=(ds.find(x=>x[0]===selDay)||ds[6])[0];
+ds.forEach(d=>{const on=d[0]===sdd,v=d[0]===LOG.d?k:(LOG.hist[d[0]]||0),c=document.createElement('div');c.style.cssText='flex:1;text-align:center;font-size:11px;cursor:pointer;color:'+(on?'var(--tx)':'var(--mu)')+(on?';font-weight:700':'');c.title=d[2]+': '+Math.round(v)+' kcal';const bar=document.createElement('div');bar.style.cssText='height:'+(v/mx*66)+'px;min-height:3px;border-radius:6px;background:'+(v>LOG.goal?'#e5484d':'var(--ac)')+';margin-bottom:4px;opacity:'+(on?1:.55)+(on?';outline:2px solid var(--tx);outline-offset:1px':'');c.append(bar,d[1]);c.onclick=()=>{selDay=d[0];drawLog()};W.appendChild(c)});
+{const dd=ds.find(d=>d[0]===sdd),td=sdd===LOG.d,its=td?LOG.items:(LOG.days&&LOG.days[sdd])||[],tot=td?k:(LOG.hist[sdd]||0),w=$('wday');w.innerHTML='';
+const hd=document.createElement('div');hd.style.cssText='font-weight:700;color:var(--tx)';hd.textContent=dd[2]+(td?' (today)':'');w.appendChild(hd);
+const sm=document.createElement('div');w.appendChild(sm);
+if(its.length){const g={};its.forEach(x=>{const o=g[x.name]||(g[x.name]={n:0,c:0});o.n++;o.c+=x.calories});
+const sp=n=>Math.round(its.reduce((a,x)=>a+(x[n]||0),0));
+sm.textContent=Math.round(tot)+' kcal of '+LOG.goal+' goal · P '+sp('protein')+'g · C '+sp('carbs')+'g · F '+sp('fat')+'g';
+Object.keys(g).forEach(n=>{const r=document.createElement('div');r.className='li';r.textContent=n+(g[n].n>1?' ×'+g[n].n:'')+' · '+Math.round(g[n].c)+' kcal';w.appendChild(r)})}
+else sm.textContent=tot?Math.round(tot)+' kcal logged (no item details saved for this day)':'Nothing logged this day.'}
+const L=$('llist');L.innerHTML='';
+LOG.items.forEach((x,i)=>{const r=document.createElement('div');r.className='li';const a=document.createElement('span');a.textContent=x.name+' · '+Math.round(x.calories)+' kcal';const b=document.createElement('button');b.textContent='✕';b.onclick=()=>{LOG.items.splice(i,1);save();drawLog()};r.append(a,b);L.appendChild(r)})}
+$('goal').onchange=()=>{LOG.goal=Math.max(800,+$('goal').value||2000);save();drawLog()};
+drawLog();
+let stream=null;
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('ovC').hidden=true}
+$('cam').onclick=async()=>{$('err').textContent='';
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('f1').click();return}
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});$('vid').srcObject=stream;$('ovC').hidden=false}
+catch(e){stopCam();$('err').textContent='Live camera is blocked here, so the photo picker opened instead.';$('f1').click()}};
+$('cclose').onclick=stopCam;
+$('snap').onclick=()=>{const v=$('vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{stopCam();if(b)go(new File([b],'scan.jpg',{type:'image/jpeg'}))},'image/jpeg',.9)};$('up').onclick=()=>$('f2').click();
+[$('f1'),$('f2')].forEach(i=>i.onchange=()=>{if(i.files[0])go(i.files[0]);i.value=''});
+
+const ov=(id,v)=>{$(id).hidden=!v};let USER=null;
+$('mnu').onclick=e=>{e.stopPropagation();$('dd').hidden=!$('dd').hidden};
+document.addEventListener('click',()=>{$('dd').hidden=true});
+$('mInfo').onclick=()=>ov('ovI',1);
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ov('ovL',0);ov('ovI',0)});
+function menu(){$('mLogin').textContent=USER?'🚪 Sign out ('+USER+')':'👤 Login / Sign up'}
+$('mLogin').onclick=async()=>{if(USER){await cloud.out()}else{$('lerr').textContent='';$('lnote').textContent=window.cloud&&cloud.ready?'Log in to keep your log and chart on every device.':'Login is not set up yet. Add the Firebase keys (see steps).';ov('ovL',1)}};
+async function auth(k){$('lerr').textContent='';if(!(window.cloud&&cloud.ready)){$('lerr').textContent='Login is not set up yet.';return}try{await cloud[k]($('em').value.trim(),$('pw').value);ov('ovL',0)}catch(e){$('lerr').textContent=String(e.code||e.message||'Error').replace('auth/','').replace(/-/g,' ')}}
+$('bLogin').onclick=()=>auth('login');$('bSign').onclick=()=>auth('signup');
+window.onUser=(email,data)=>{USER=email;menu();if(email&&data){Object.assign(LOG,data);const t=new Date().toDateString();if(LOG.d!==t){LOG.d=t;LOG.items=[]}LOG.items=LOG.items||[];LOG.hist=LOG.hist||{};LOG.days=LOG.days||{};drawLog()}};
+menu();
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+// PASTE YOUR FIREBASE KEYS HERE (optional, only for login)
+const cfg={apiKey:"",authDomain:"",projectId:"",appId:""};
+if(cfg.apiKey){
+  const app=initializeApp(cfg),au=getAuth(app),db=getFirestore(app);let uid=null;
+  window.cloud={ready:true,login:(e,p)=>signInWithEmailAndPassword(au,e,p),signup:(e,p)=>createUserWithEmailAndPassword(au,e,p),out:()=>signOut(au),
+    save:l=>{if(uid)setDoc(doc(db,'users',uid),JSON.parse(JSON.stringify(l))).catch(()=>{})}};
+  onAuthStateChanged(au,async u=>{uid=u?u.uid:null;let data=null;
+    if(u){try{const sn=await getDoc(doc(db,'users',u.uid));data=sn.exists()?sn.data():null;if(!data)window.cloud.save(LOG)}catch(e){}}
+    window.onUser&&window.onUser(u?u.email:null,data)});
+}else{window.cloud={ready:false}}
+</script>
+</body>
+</html>
