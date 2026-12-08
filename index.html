@@ -72,9 +72,30 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 </div>
 <div class="card lg"><div class="row"><div id="ring"></div><div style="flex:1;min-width:200px"><h3 style="margin:0 0 4px">Today's log</h3><div id="lstat" class="mt"></div><label class="mt">Daily goal <input class="goal" id="goal" type="number" min="800" max="6000" step="50"> kcal</label><div class="btns" id="modes"></div></div></div><div id="week" style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:14px"></div><div id="wday" class="mt" style="margin-top:12px"></div><div id="llist"></div></div>
 <div class="ov" id="ovC" hidden><div class="md"><video id="vid" autoplay playsinline muted style="width:100%;border-radius:12px;background:#000"></video><div class="btns"><button class="btn" id="snap">📸 Capture</button><button class="btn g" id="cclose">Cancel</button></div></div></div>
-<div class="ov" id="ovL" hidden><div class="md"><h3 style="margin-top:0">Login / Sign up</h3><div id="lnote" class="mt"></div><input id="em" type="email" placeholder="Email" class="goal" style="width:100%;margin-bottom:8px"><input id="pw" type="password" placeholder="Password (min 6 characters)" class="goal" style="width:100%"><div class="btns"><button class="btn" id="bLogin">Login</button><button class="btn g" id="bSign">Sign up</button></div><div class="err" id="lerr"></div><button class="btn g" style="width:100%;margin-top:10px" data-x>Close</button></div></div>
+<div class="ov" id="ovL" hidden style="background:var(--bg);overflow:auto;align-items:flex-start"><div class="md" style="max-width:420px;margin:24px auto"><div style="font-size:26px;font-weight:800;margin-bottom:10px">Fit<span style="color:var(--ac)">Scan</span> 🥗</div>
+<h3 id="lt" style="margin-top:0">Log in</h3>
+<div id="lnote" class="mt"></div>
+<div id="vLogin">
+<input id="em" type="email" placeholder="Email" autocomplete="email" class="goal" style="width:100%;margin-bottom:8px">
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password" class="goal" style="width:100%">
+<button class="btn" id="bLogin" style="width:100%;margin-top:10px">Log in</button>
+<div class="mt" style="margin-top:8px;text-align:right"><a href="#" id="bForgot" style="color:var(--ac)">Forgot password?</a></div>
+<div class="mt" style="text-align:center;margin:10px 0">or sign up</div>
+<button class="btn g" id="bGoogle" style="width:100%;margin-bottom:8px">🔵 Continue with Google</button>
+<button class="btn g" id="bToSign" style="width:100%">✉️ Sign up with email</button>
+</div>
+<div id="vSign" hidden>
+<input id="em2" type="email" placeholder="Email" autocomplete="email" class="goal" style="width:100%;margin-bottom:8px">
+<input id="pw2" type="password" placeholder="Create password (min 6 characters)" autocomplete="new-password" class="goal" style="width:100%;margin-bottom:8px">
+<input id="pw3" type="password" placeholder="Confirm password" autocomplete="new-password" class="goal" style="width:100%">
+<button class="btn" id="bSign" style="width:100%;margin-top:10px">Create account</button>
+<button class="btn g" id="bBack" style="width:100%;margin-top:8px">← Back to log in</button>
+</div>
+<div class="err" id="lerr"></div>
+<button class="btn g" style="width:100%;margin-top:10px" data-x>← Back to app</button>
+</div></div>
 <div class="ov" id="ovI" hidden><div class="md"><h3 style="margin-top:0">About FitScan</h3><p class="mt">Take a photo of your food. AI finds each item on the plate and estimates weight, calories, protein, carbs, fat, fiber and sugar, plus a health level with benefits and risks.</p><p class="mt">Numbers are estimates, not medical advice. Log in to keep your daily log, goal and weekly chart safe on every device.</p><button class="btn" style="width:100%" data-x>Got it</button></div></div>
-<p class="sm">Estimates only. Real calories and weight can be a little higher or lower.</p>
+<p class="sm">Estimates only. Real calories and weight can be a little higher or lower. · v6</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -178,25 +199,38 @@ const ov=(id,v)=>{$(id).hidden=!v};let USER=null;
 $('mnu').onclick=e=>{e.stopPropagation();$('dd').hidden=!$('dd').hidden};
 document.addEventListener('click',()=>{$('dd').hidden=true});
 $('mInfo').onclick=()=>ov('ovI',1);
-document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ov('ovL',0);ov('ovI',0)});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{closeAuth();ov('ovI',0)});
 function menu(){$('mLogin').textContent=USER?'🚪 Sign out ('+USER+')':'👤 Login / Sign up'}
-$('mLogin').onclick=async()=>{if(USER){await cloud.out()}else{$('lerr').textContent='';$('lnote').textContent=window.cloud&&cloud.ready?'Log in to keep your log and chart on every device.':'Login is not set up yet. Add the Firebase keys (see steps).';ov('ovL',1)}};
-async function auth(k){$('lerr').textContent='';if(!(window.cloud&&cloud.ready)){$('lerr').textContent='Login is not set up yet.';return}try{await cloud[k]($('em').value.trim(),$('pw').value);ov('ovL',0)}catch(e){$('lerr').textContent=String(e.code||e.message||'Error').replace('auth/','').replace(/-/g,' ')}}
-$('bLogin').onclick=()=>auth('login');$('bSign').onclick=()=>auth('signup');
+function closeAuth(){ov('ovL',0);if(location.hash==='#login'||location.hash==='#signup')history.replaceState(null,'',location.pathname+location.search)}
+function view(v){$('vLogin').hidden=v!=='login';$('vSign').hidden=v!=='sign';$('lt').textContent=v==='sign'?'Create your account':'Log in';$('lerr').textContent='';$('lnote').textContent=v==='sign'?'Enter your email and a password. We will send a link to verify your email.':(window.cloud&&cloud.ready?'Log in to keep your log and chart on every device.':'Login is not set up yet.');const h=v==='sign'?'#signup':'#login';if(location.hash!==h)location.hash=h}
+window.onhashchange=()=>{if(location.hash==='#signup'){view('sign');ov('ovL',1)}else if(location.hash==='#login'){view('login');ov('ovL',1)}else ov('ovL',0)};
+if(location.hash==='#signup'||location.hash==='#login'){setTimeout(()=>{view(location.hash==='#signup'?'sign':'login');ov('ovL',1)},0)}
+$('mLogin').onclick=async()=>{if(USER){await cloud.out()}else{view('login');ov('ovL',1)}};
+const MSG={'invalid-credential':'Wrong email or password.','wrong-password':'Wrong email or password.','user-not-found':'No account with this email. Sign up first.','invalid-email':'That email address looks wrong.','email-already-in-use':'This email already has an account. Log in, or use Google.','weak-password':'Password must be at least 6 characters.','too-many-requests':'Too many tries. Wait a few minutes and try again.','popup-closed-by-user':'The Google window was closed.','popup-blocked':'Your browser blocked the Google popup. Allow popups and try again.','network-request-failed':'No internet connection.','unauthorized-domain':'This website is not allowed in Firebase yet (add it to Authorized domains).','unverified':'Email not verified yet. We sent a new link. Check your inbox and spam folder.'};
+const need=()=>{if(!(window.cloud&&cloud.ready))throw{code:'Login is not set up yet.'}};
+async function run(fn){$('lerr').textContent='';try{await fn()}catch(x){const c=String(x.code||x.message||'').replace('auth/','');$('lerr').textContent=MSG[c]||c}}
+$('bToSign').onclick=()=>view('sign');$('bBack').onclick=()=>view('login');
+$('bGoogle').onclick=()=>run(async()=>{need();await cloud.google();closeAuth()});
+$('bLogin').onclick=()=>run(async()=>{need();const e=$('em').value.trim(),p=$('pw').value;if(!e||!p)throw{code:'Enter your email and password.'};await cloud.login(e,p);closeAuth()});
+$('bForgot').onclick=ev=>{ev.preventDefault();run(async()=>{need();const e=$('em').value.trim();if(!e)throw{code:'Type your email above first.'};await cloud.reset(e);$('lnote').textContent='Password reset link sent. Check your inbox and spam folder.'})};
+$('bSign').onclick=()=>run(async()=>{need();const e=$('em2').value.trim(),p=$('pw2').value;if(!e||!p)throw{code:'Enter your email and password.'};if(p!==$('pw3').value)throw{code:'Passwords do not match.'};await cloud.signup(e,p);$('em').value=e;$('pw').value='';view('login');$('lnote').textContent='Verification link sent to '+e+'. Click it, then log in here.'});
 window.onUser=(email,data)=>{USER=email;menu();if(email&&data){Object.assign(LOG,data);const t=new Date().toDateString();if(LOG.d!==t){LOG.d=t;LOG.items=[]}LOG.items=LOG.items||[];LOG.hist=LOG.hist||{};LOG.days=LOG.days||{};drawLog()}};
 menu();
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,sendEmailVerification,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 // PASTE YOUR FIREBASE KEYS HERE (optional, only for login)
-const cfg={apiKey:"AIzaSyBDWoKkgOg7w-Fuo2ISuU2uWE_Pizh5Xlw",authDomain:"fitscan-eecd5.firebaseapp.com",projectId:"fitscan-eecd5",appId:"1:749694036064:web:92e833aed63eb81b233b05"};
+let cfg={apiKey:"AIzaSyBDWoKkgOg7w-Fuo2ISuU2uWE_Pizh5Xlw",authDomain:"fitscan-eecd5.firebaseapp.com",projectId:"fitscan-eecd5",appId:"1:749694036064:web:92e833aed63eb81b233b05"};
+try{const m=await import('./firebase-config.js');if(m.default&&m.default.apiKey)cfg=m.default}catch(e){}
 if(cfg.apiKey){
   const app=initializeApp(cfg),au=getAuth(app),db=getFirestore(app);let uid=null;
-  window.cloud={ready:true,login:(e,p)=>signInWithEmailAndPassword(au,e,p),signup:(e,p)=>createUserWithEmailAndPassword(au,e,p),out:()=>signOut(au),
+  window.cloud={ready:true,login:async(e,p)=>{const c=await signInWithEmailAndPassword(au,e,p);if(!c.user.emailVerified){try{await sendEmailVerification(c.user)}catch(x){}await signOut(au);throw{code:'unverified'}}},
+    signup:async(e,p)=>{const c=await createUserWithEmailAndPassword(au,e,p);try{await sendEmailVerification(c.user)}finally{await signOut(au)}},
+    reset:e=>sendPasswordResetEmail(au,e),out:()=>signOut(au),google:()=>signInWithPopup(au,new GoogleAuthProvider()),
     save:l=>{if(uid)setDoc(doc(db,'users',uid),JSON.parse(JSON.stringify(l))).catch(()=>{})}};
-  onAuthStateChanged(au,async u=>{uid=u?u.uid:null;let data=null;
+  onAuthStateChanged(au,async u=>{if(u&&!u.emailVerified){uid=null;window.onUser&&window.onUser(null,null);return}uid=u?u.uid:null;let data=null;
     if(u){try{const sn=await getDoc(doc(db,'users',u.uid));data=sn.exists()?sn.data():null;if(!data)window.cloud.save(LOG)}catch(e){}}
     window.onUser&&window.onUser(u?u.email:null,data)});
 }else{window.cloud={ready:false}}
