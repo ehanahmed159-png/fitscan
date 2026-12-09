@@ -8,7 +8,9 @@ const MODELS = [
   'gemini-2.5-flash-lite'
 ];
 
-async function ask(model, key, image, prompt) {
+const SYSTEM = 'You are a nutrition analyst for an international audience. Write all text in plain English only. Never use Bengali script, and never use Bengali or Hindi words written in English letters (like bhat, dal, shak, mach, murgi). If a dish has no English name, keep its name and add a short English description in brackets.';
+
+async function ask(model, key, image, prompt, useSys) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 12000);
   try {
@@ -17,6 +19,7 @@ async function ask(model, key, image, prompt) {
       signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
+        ...(useSys ? { systemInstruction: { parts: [{ text: SYSTEM }] } } : {}),
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: image } }] }],
         generationConfig: { responseMimeType: 'application/json' }
       })
@@ -31,13 +34,15 @@ module.exports = async (req, res) => {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'GEMINI_API_KEY is not set in Vercel settings (then Redeploy)' });
   const { image, prompt } = req.body || {};
-  if (!image || image.length > 4000000 || !prompt || prompt.length > 4000) {
+  if (!image || image.length > 4000000 || !prompt || prompt.length > 6000) {
     return res.status(400).json({ error: 'Bad request' });
   }
   const errors = [];
   for (const model of MODELS) {
     try {
-      const { ok, status, d } = await ask(model, key, image, prompt);
+      let { ok, status, d } = await ask(model, key, image, prompt, true);
+      // if a model rejects the extra instruction, retry the same model without it
+      if (!ok && status === 400) ({ ok, status, d } = await ask(model, key, image, prompt, false));
       if (ok) {
         const t = ((d.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
         try {
