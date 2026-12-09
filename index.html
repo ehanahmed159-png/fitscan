@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <title>FitScan – Food Scanner</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0e09">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FitScan">
 <style>
 :root{--bg:#f4f6f1;--card:#fff;--tx:#14180f;--mu:#667060;--ac:#4d9a00;--acx:#fff;--bd:#dfe5d8;--p:#e0457b;--c:#e8a100;--f:#3b82f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e09;--card:#161b12;--tx:#eef3e6;--mu:#8d9a82;--ac:#b6ff3c;--acx:#0b0e09;--bd:#263020}}
@@ -23,7 +29,7 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 .empty big{font-size:48px;display:block}
 .box{position:absolute;border:2px solid var(--ac);border-radius:10px;box-shadow:0 0 0 1px #0006,0 0 14px #b6ff3c66;cursor:pointer;transition:.15s}
 .box.on{border-width:3px;background:#b6ff3c22}
-.tag{position:absolute;left:-2px;top:-26px;background:var(--ac);color:var(--acx);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.tag{position:absolute;left:-2px;top:-26px;background:var(--ac);color:var(--acx);font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:max(100%,120px);overflow:hidden;text-overflow:ellipsis}
 .box.low .tag{top:auto;bottom:-26px}
 .scan{position:absolute;left:0;right:0;height:3px;background:var(--ac);box-shadow:0 0 18px 4px var(--ac);animation:s 1.4s ease-in-out infinite alternate}
 @keyframes s{from{top:0}to{top:calc(100% - 3px)}}
@@ -37,7 +43,7 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 .item{margin-top:12px;border:1px solid var(--bd);border-radius:14px;padding:12px;cursor:pointer}
 .item.on{border-color:var(--ac)}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.hd h3{margin:0;font-size:17px}.kc{font-weight:800;color:var(--ac);white-space:nowrap}
+.hd h3{margin:0;font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.2px}.kc{font-weight:800;color:var(--ac);white-space:nowrap}
 .mt{color:var(--mu);font-size:13px;margin:2px 0 8px}
 .bar{display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
 .bar i{display:block;height:8px;border-radius:6px;background:var(--bd);overflow:hidden}
@@ -53,7 +59,7 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 </head>
 <body>
 <div class="w">
-<div style="display:flex;justify-content:space-between;align-items:center"><h1>Fit<b>Scan</b> 🥗</h1><div style="position:relative"><button class="btn g" id="mnu" style="min-width:0;flex:none;padding:4px 14px;font-size:24px" aria-label="Menu">⋮</button><div id="dd" class="dd" hidden><button id="mLogin"></button><button id="mInfo">ℹ️ Info</button></div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Fit<b>Scan</b> 🥗</h1><div style="position:relative"><button class="btn g" id="mnu" style="min-width:0;flex:none;padding:4px 14px;font-size:24px" aria-label="Menu">⋮</button><div id="dd" class="dd" hidden><button id="mLogin"></button><button id="mInstall" hidden>📲 Install app</button><button id="mInfo">ℹ️ Info</button></div></div></div>
 <p class="sub">Snap any fruit or meal. Get calories, weight and macros instantly.</p>
 <div class="grid">
 <div class="card">
@@ -99,8 +105,8 @@ h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.5px}h1 b{color:var(--ac)}
 <div class="err" id="lerr"></div>
 <button class="btn g" style="width:100%;margin-top:10px" data-x>← Back to app</button>
 </div></div>
-<div class="ov" id="ovI" hidden><div class="md"><h3 style="margin-top:0">About FitScan</h3><p class="mt">Take a photo of your food. AI finds each item on the plate and estimates weight, calories, protein, carbs, fat, fiber and sugar, plus a health level with benefits and risks.</p><p class="mt">Numbers are estimates, not medical advice. Log in to keep your daily log, goal and weekly chart safe on every device.</p><button class="btn" style="width:100%" data-x>Got it</button></div></div>
-<p class="sm">Estimates only. Real calories and weight can be a little higher or lower. · v11</p>
+<div class="ov" id="ovI" hidden><div class="md"><h3 style="margin-top:0">About FitScan</h3><p class="mt">Take a photo of your food. AI finds each item on the plate and estimates weight, calories, protein, carbs, fat, fiber and sugar, plus a health level with benefits and risks.</p><p class="mt">Numbers are estimates, not medical advice. Log in to keep your daily log, goal and weekly chart safe on every device.</p><p class="mt">Install it like an app: on Android open the ⋮ menu and tap Install app. On iPhone tap Share, then Add to Home Screen.</p><button class="btn" style="width:100%" data-x>Got it</button></div></div>
+<p class="sm">Estimates only. Real calories and weight can be a little higher or lower. · v13</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -109,8 +115,13 @@ let items=[],sel=0,url='';
 const EN_MAP={bhat:'rice',bhaat:'rice',bhath:'rice',dal:'lentil soup',daal:'lentil soup',dhal:'lentil soup',shak:'leafy greens',saag:'leafy greens',shaak:'leafy greens',mach:'fish',maach:'fish',machh:'fish',murgi:'chicken',murgir:'chicken',mangsho:'meat',mangsh:'meat',gosht:'meat',bhorta:'mashed vegetables',bharta:'mashed vegetables',bhaji:'fried vegetables',alu:'potato',aloo:'potato',ruti:'flatbread',torkari:'vegetable curry',tarkari:'vegetable curry',shobji:'vegetables',sabji:'vegetables',ilish:'hilsa fish',chingri:'prawns',payesh:'rice pudding',mishti:'sweets',jhol:'curry',jhal:'spicy curry',bhuna:'stir-fried curry',kalia:'rich curry',pitha:'rice cake'};
 const EN_RE=new RegExp('\\b('+Object.keys(EN_MAP).join('|')+')\\b','gi');
 const EN=t=>typeof t==='string'?t.replace(/[\u0980-\u09FF]+/g,'').replace(EN_RE,m=>{const r=EN_MAP[m.toLowerCase()];return m[0]===m[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r}).replace(/\s{2,}/g,' ').trim():t;
-const cleanName=t=>EN(t).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase()?a.trim():m)||'Food';
-const arrEN=a=>Array.isArray(a)?a.map(EN):[];
+const cleanName0=t=>EN(t).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase()?a.trim():m)||'Food';
+const cleanName=t=>TC(cleanName0(t));
+const SC=t=>typeof t==='string'&&t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const arrEN=a=>Array.isArray(a)?a.map(x=>SC(EN(x))):[];
+const SMALLW=new Set(['and','with','of','in','on','or','the','a','an','to','for']);
+const ACRW=new Set(['bbq','kfc','blt','pb','bmi']);
+const TC=t=>String(t).replace(/^[^(]*/,h=>h.replace(/[A-Za-z][A-Za-z']*/g,(w,i)=>{const l=w.toLowerCase();if(ACRW.has(l))return w.toUpperCase();if(i>0&&SMALLW.has(l))return l;if(w===w.toUpperCase()&&w.length>4)return w[0]+l.slice(1);return w[0].toUpperCase()+w.slice(1)}));
 const COL=['#b6ff3c','#ff5c8a','#ffb020','#38bdf8','#a78bfa','#2dd4bf','#fb7185','#f97316'];const col=i=>COL[i%COL.length];
 const LV={very_healthy:{t:'Very healthy',c:'#16a34a',bg:'#16a34a26'},healthy:{t:'Healthy',c:'#84cc16',bg:'#84cc1626'},medium:{t:'Medium',c:'#eab308',bg:'#eab30826'},unhealthy:{t:'Unhealthy',c:'#f87171',bg:'#f8717126'},very_unhealthy:{t:'Very unhealthy',c:'#dc2626',bg:'#dc2626'}};
 const lv=x=>LV[x.level]||LV[+x.score>=9?'very_healthy':+x.score>=7?'healthy':+x.score>=5?'medium':+x.score>=3?'unhealthy':'very_unhealthy'];
@@ -163,7 +174,7 @@ async function go(file){
       try{const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body});last=r.status;if(r.ok){j=await r.json();break}if(r.status===400||r.status===500)break}catch(e){last=0}
     }
     if(!j)throw new Error(last===400?'We could not read that photo. Please try a different one.':last===500?'The scan service is not set up yet.':last===0?'No internet connection. Check it and try again.':'Our AI is a bit busy right now. Please try again in a moment.');
-    items=((j&&j.items)||[]).filter(x=>x&&x.name).map(x=>({...x,name:cleanName(x.name),note:EN(x.note),benefits:arrEN(x.benefits),risks:arrEN(x.risks),bbox:Array.isArray(x.bbox)&&x.bbox.length===4?x.bbox.map(Number):[0,0,1,1]}));
+    items=((j&&j.items)||[]).filter(x=>x&&x.name).map(x=>({...x,name:cleanName(x.name),note:SC(EN(x.note)),benefits:arrEN(x.benefits),risks:arrEN(x.risks),bbox:Array.isArray(x.bbox)&&x.bbox.length===4?x.bbox.map(Number):[0,0,1,1]}));
     stage(false);render()
   }catch(e){
     stage(false);$('res').innerHTML='<div class="empty"><big>⚠️</big>Scan failed</div>';
@@ -243,6 +254,11 @@ await cloud.login(OTP.email,OTP.password);OTP=null;closeAuth()}finally{$('bVerif
 $('bResend').onclick=ev=>{ev.preventDefault();view('sign')};
 window.onUser=(email,data)=>{USER=email;menu();if(email&&data){Object.assign(LOG,data);const t=new Date().toDateString();if(LOG.d!==t){LOG.d=t;LOG.items=[]}LOG.items=LOG.items||[];LOG.hist=LOG.hist||{};LOG.days=LOG.days||{};drawLog()}};
 menu();
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('mInstall').hidden=false});
+$('mInstall').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('mInstall').hidden=true};
+window.addEventListener('appinstalled',()=>{$('mInstall').hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
